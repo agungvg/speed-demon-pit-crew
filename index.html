@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD2 Pit Crew — Speed Demon II practice rig</title>
+<meta name="description" content="Practice optimizer rig for Speed Demon II: 4 tracks, 36 slow languages, AI agents allowed. Real local benchmarks, hash-gated.">
+<link rel="icon" href="logo.png">
+<style>
+:root{--ink:#0c0d10;--panel:#15171c;--line:#2a2e37;--paper:#f2f0e9;--mut:#9aa1ad;
+--red:#e03131;--amber:#f59f00;--teal:#20c997;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+a{color:var(--amber)} .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{border-bottom:4px solid var(--red);padding:22px 0 14px}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top img{width:92px;height:92px;border:2px solid var(--line)}
+h1{font-family:var(--mono);font-size:clamp(28px,5.4vw,52px);margin:0;letter-spacing:-1px}
+h1 .r{color:var(--red)} .sub{color:var(--mut);max-width:720px;margin:6px 0 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{font-family:var(--mono);font-size:13px;border:1px solid var(--line);padding:5px 10px;background:var(--panel)}
+.pill b{color:var(--amber)}
+.count{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+.count div{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--amber);
+padding:10px 16px;text-align:center;min-width:86px}
+.count b{font-family:var(--mono);font-size:30px;display:block}
+.count span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+h2{font-family:var(--mono);font-size:clamp(21px,3.4vw,30px);margin:0 0 6px}
+h2 .n{color:var(--red)} .lede{color:var(--mut);max-width:780px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px}
+canvas{width:100%;height:auto;display:block;background:#0a0b0e;border:1px solid var(--line)}
+.tower{font-family:var(--mono);font-size:14px}
+.tower table{width:100%;border-collapse:collapse}
+.tower td,.tower th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.tower td:first-child,.tower th:first-child{text-align:left}
+.bar{height:14px;background:#23262e;position:relative;margin:4px 0 10px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#5a5e68}
+.bar.f i{background:var(--teal)}
+.track{margin-bottom:20px}.track h3{font-family:var(--mono);margin:0 0 2px;font-size:17px}
+.track .how{color:var(--mut);font-size:14px;margin:0 0 8px}
+.speed{color:var(--amber);font-family:var(--mono);font-weight:700}
+select{background:#0a0b0e;color:var(--paper);border:1px solid var(--line);
+padding:9px;font-family:var(--mono);width:100%}
+label{font-family:var(--mono);font-size:13px;color:var(--mut);display:block;margin:0 0 5px}
+.verdict{font-family:var(--mono);border:1px dashed var(--amber);padding:12px;margin-top:14px;min-height:52px}
+.warn{border-left:5px solid var(--red);background:#1d1114;padding:14px 16px}
+.warn b{color:#ff8787}
+ol.timeline{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:14.5px}
+ol.timeline li{padding:9px 0 9px 18px;border-left:3px solid var(--line);position:relative}
+ol.timeline li::before{content:"";position:absolute;left:-8px;top:16px;width:13px;height:13px;background:var(--amber);border-radius:50%}
+ol.timeline b{color:var(--amber)}
+.check{list-style:none;padding:0}.check li{padding:7px 0;border-bottom:1px solid var(--line)}
+.check input{width:19px;height:19px;vertical-align:-3px;margin-right:9px;accent-color:var(--teal)}
+code{font-family:var(--mono);background:#0a0b0e;border:1px solid var(--line);padding:1px 6px;font-size:.92em}
+pre{background:#0a0b0e;border:1px solid var(--line);padding:14px;overflow:auto;font-family:var(--mono);font-size:13.5px}
+footer{padding:26px 0 44px;color:var(--mut);font-size:14px}
+video{width:100%;border:1px solid var(--line);background:#000}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.kpi div{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);padding:12px;text-align:center}
+.kpi b{font-family:var(--mono);font-size:28px;display:block;color:var(--teal)}
+.kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+</style></head><body>
+<header><div class="wrap">
+<div class="top"><img src="logo.png" alt="SD2 Pit Crew logo">
+<div><h1>SD2 <span class="r">PIT CREW</span></h1>
+<p class="sub">Practice rig for <b>Speed Demon II: Golden Gate Grand Prix</b> — make programs fast in slow languages, with an AI coding agent on the team by design. Real local benchmarks below, every fast version hash-gated against its snail.</p></div></div>
+<div class="pills">
+<span class="pill">KICKOFF <b>29 Jan 2027 15:00 UTC</b> · 22:00 WIB</span>
+<span class="pill">RACE <b>30 Jan–1 Feb</b> · 48h</span>
+<span class="pill">CASH <b>$2,000</b> fixed</span>
+<span class="pill">GRID <b>4 tracks × 36 languages</b></span>
+<span class="pill">AI AGENTS <b>allowed, no disclosure</b></span>
+</div>
+<div class="count" id="count" aria-label="Countdown to kickoff"></div>
+</div></header>
+
+<section><div class="wrap">
+<h2><span class="n">01</span> Your score is a car</h2>
+<p class="lede">Each track scores 0–100 on time vs the same-language naive reference, peak memory and code size. Total 0–400; top speed is half the score in mph. The car below laps at our current practice pace — the needle is live, the score is measured.</p>
+<div class="grid">
+<div><canvas id="race" width="1040" height="560" aria-label="Animated car lapping a San Francisco loop"></canvas></div>
+<div class="card tower"><h3 style="margin-top:0;font-family:var(--mono)">TIMING TOWER — PRACTICE</h3>
+<table id="tower"><tr><th>Track</th><th>Snail</th><th>Fast</th><th>Gain</th><th>Score</th></tr></table>
+<div class="kpi">
+<div><b id="kScore">–</b><span>practice /400</span></div>
+<div><b id="kMph">–</b><span>mph</span></div>
+<div><b>4/4</b><span>hash match</span></div>
+</div>
+<p style="color:var(--mut);font-size:13px">Practice formula (official one unpublished, final 27 Jan): 70·log₁₀(speedup, cap 10×) + 15 memory + 15 code size, per track. Median of 3 runs, this machine, Perl 5.38.</p>
+</div></div></div></section>
+
+<section><div class="wrap">
+<h2><span class="n">02</span> Four tracks, four algorithmic gaps</h2>
+<p class="lede">Specs and datasets open at kickoff — nobody has race code before then, and this repo is practice only. What transfers is the gap: the snail is naive in a known way, and each track has a classic structure that beats it.</p>
+<div id="tracks"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2><span class="n">03</span> Pick the grid</h2>
+<p class="lede">Four tracks in four languages = <b>+10% speed</b>. All four from the Underdog ten (Bash, Vim script, XSLT, Jsonnet, R, SNOBOL4, Tcl, Perl, Prolog, Algol 68) also keeps the $100 Underdog prize in play. Try combinations:</p>
+<div class="grid" id="picker"></div>
+<div class="verdict" id="verdict"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2><span class="n">04</span> Race weekend, human parts included</h2>
+<div class="grid">
+<div><ol class="timeline">
+<li><b>27 Jan</b> — harness + 36 language images + practice track public; rules final</li>
+<li><b>29 Jan 15:00 UTC</b> — kickoff; specs + datasets open; 16h qualifying</li>
+<li><b>30 Jan 15:00 UTC</b> — green flag, 48h, exact to the second</li>
+<li><b>Hourly</b> — drop code on the live race page, +5…25% for 1h, max 26 claims/24h</li>
+<li><b>Every 4h</b> — disaster; CTF opens 3h before, flag or top-20% cars get shuffled</li>
+<li><b>1 Feb 15:00 UTC</b> — chequered flag, then private-seed re-run: wrong answer = out</li>
+</ol></div>
+<div class="warn"><b>Human-only zones.</b> AI may write all your code and advise on CTFs — but a person reads drop codes off the live race page by eye, and a person plays each CTF. No script, agent or scraper on the race page (max 8 screens/team, everything logged). Caught = boosts gone; attacks = disqualified. Plan sleep like fuel: a good push every ~2h refuels 25%.</div>
+</div></div></section>
+
+<section><div class="wrap">
+<h2><span class="n">05</span> Push discipline</h2>
+<p class="lede">Latest push sets your speed even if slower. A failed push costs 1% and stacks. This checklist is the pit-wall routine before every push:</p>
+<ul class="check" id="check">
+<li><input type="checkbox">Local hash gate green: fast output == snail output, byte for byte</li>
+<li><input type="checkbox">Tested on a different seed (private-seed rehearsal)</li>
+<li><input type="checkbox">Median-of-3 timing actually improved — not one lucky run</li>
+<li><input type="checkbox"><code>.speed-demon.yaml</code> valid: agents named, windshield ≤24 chars</li>
+<li><input type="checkbox">Last-known-good commit tagged, ready to re-push</li>
+<li><input type="checkbox">No FFI / native module / subprocess / JIT sneaked in</li>
+</ul>
+<p id="checkMsg" style="font-family:var(--mono);color:var(--amber)"></p>
+<pre>python3 harness/gen.py --scale practice
+python3 harness/bench.py 3        # median timing + hash gate + score
+python3 -m unittest discover -s tests -v</pre>
+</div></section>
+
+<section><div class="wrap">
+<h2><span class="n">06</span> Demo</h2>
+<video controls poster="poster.png" src="demo.mp4"></video>
+</div></section>
+
+<footer><div class="wrap">
+Practice project, not affiliated with Hackathon Raptors. Not registered, not submitted — registration is the operator's call.
+Rules verified 2026-12-26 from <a href="https://speeddemon.dev/2027/">speeddemon.dev/2027</a> and the
+<a href="https://dev.to/hackathon_raptors/a-free-online-hackathon-in-january-2027-where-ai-coding-agents-race-4nnl">DEV announcement</a>.
+Prizes: P1 $700 · P2 $300 · P3 $150 · fastest lap / leading / comeback $100 each · sector bests 4×$50 · judges 2×$50 · class 3×$50 · Underdog $100 = $2,000 cash; partner credits are extra, at list price.
+</div></footer>
+
+<script>
+const R = {
+  "ingest": {
+    "language": "Perl",
+    "naive": {
+      "median_s": 1.153,
+      "runs_s": [
+        1.1733,
+        1.153,
+        1.1327
+      ],
+      "sha256": "715a894d6ed78b7a44cd81b2fa80da5b3427987737ee8c86d1fe1764f32ff569",
+      "out_bytes": 16413,
+      "peak_rss_kb": 40844,
+      "code_bytes": 767
+    },
+    "fast": {
+      "median_s": 0.5746,
+      "runs_s": [
+        0.5417,
+        0.5746,
+        0.7467
+      ],
+      "sha256": "715a894d6ed78b7a44cd81b2fa80da5b3427987737ee8c86d1fe1764f32ff569",
+      "out_bytes": 16413,
+      "peak_rss_kb": 40844,
+      "code_bytes": 936
+    },
+    "hash_match": true,
+    "speedup": 2.01,
+    "score": 48.5
+  },
+  "index": {
+    "language": "Perl",
+    "naive": {
+      "median_s": 9.1295,
+      "runs_s": [
+        8.9118,
+        9.4467,
+        9.1295
+      ],
+      "sha256": "e8ba1d2235fb0a56f752f951a3aa057f03ddf099cd0036ca0cb6b5297c237420",
+      "out_bytes": 11228,
+      "peak_rss_kb": 40844,
+      "code_bytes": 935
+    },
+    "fast": {
+      "median_s": 0.1824,
+      "runs_s": [
+        0.2215,
+        0.1824,
+        0.1712
+      ],
+      "sha256": "e8ba1d2235fb0a56f752f951a3aa057f03ddf099cd0036ca0cb6b5297c237420",
+      "out_bytes": 11228,
+      "peak_rss_kb": 40844,
+      "code_bytes": 1178
+    },
+    "hash_match": true,
+    "speedup": 50.05,
+    "score": 96.9
+  },
+  "join": {
+    "language": "Perl",
+    "naive": {
+      "median_s": 2.7365,
+      "runs_s": [
+        3.0388,
+        2.7152,
+        2.7365
+      ],
+      "sha256": "86e83f9515d4366f9d1060a0d715a06c0bae5f45d020077a2e10790ecb644922",
+      "out_bytes": 31289,
+      "peak_rss_kb": 197188,
+      "code_bytes": 1348
+    },
+    "fast": {
+      "median_s": 0.135,
+      "runs_s": [
+        0.137,
+        0.1316,
+        0.135
+      ],
+      "sha256": "86e83f9515d4366f9d1060a0d715a06c0bae5f45d020077a2e10790ecb644922",
+      "out_bytes": 31289,
+      "peak_rss_kb": 197188,
+      "code_bytes": 1156
+    },
+    "hash_match": true,
+    "speedup": 20.27,
+    "score": 100
+  },
+  "traverse": {
+    "language": "Perl",
+    "naive": {
+      "median_s": 7.1939,
+      "runs_s": [
+        7.1939,
+        7.4656,
+        7.0756
+      ],
+      "sha256": "735a8ba8024935af83fe85cc9a2df5083a704e7e24ef65cf74500e9292eee6bd",
+      "out_bytes": 60,
+      "peak_rss_kb": 197188,
+      "code_bytes": 909
+    },
+    "fast": {
+      "median_s": 0.5659,
+      "runs_s": [
+        0.5285,
+        0.5659,
+        0.5963
+      ],
+      "sha256": "735a8ba8024935af83fe85cc9a2df5083a704e7e24ef65cf74500e9292eee6bd",
+      "out_bytes": 60,
+      "peak_rss_kb": 197188,
+      "code_bytes": 1526
+    },
+    "hash_match": true,
+    "speedup": 12.71,
+    "score": 93.9
+  },
+  "ingest-awk": {
+    "median_s": 1.9749,
+    "runs_s": [
+      1.9749,
+      1.8891,
+      2.3309
+    ],
+    "sha256": "715a894d6ed78b7a44cd81b2fa80da5b3427987737ee8c86d1fe1764f32ff569",
+    "out_bytes": 16413,
+    "peak_rss_kb": 197188,
+    "code_bytes": 1198,
+    "speedup_vs_naive": 0.58
+  },
+  "_total": {
+    "score": 339.3,
+    "mph": 169.7,
+    "reps": 3
+  }
+};
+const META = {
+ ingest:{title:"INGEST — 310,000 log lines",how:"Snail splits every line and sorts every latency. Fast: one anchored pattern grabs hour+endpoint+status+latency; a frequency histogram answers percentiles from unique values. Also rehearsed in AWK."},
+ index:{title:"INDEX — 25,000 docs, 5,000 queries",how:"Snail rescans every document per query. Fast: inverted index with positions; AND intersects the smaller posting list, PHRASE checks pos+1."},
+ join:{title:"JOIN — hostile CSV, 332k × 200k",how:"Snail parses char-by-char and linear-scans regions. Fast: hash join, quote-parity line accumulation for embedded newlines, split() fast path, hostile note field never unescaped."},
+ traverse:{title:"TRAVERSE — 174k nodes, 500k edges, 200 paths",how:"Snail is O(V²) Dijkstra. Fast: binary heap with lazy deletion, flat adjacency arrays, early exit when the destination pops."}};
+const $=s=>document.querySelector(s);
+// countdown
+const KICK=Date.UTC(2027,0,29,15,0,0);
+function tick(){let d=Math.max(0,KICK-Date.now())/1000;
+ const v=[["days",d/86400],["hours",d/3600%24],["min",d/60%60],["sec",d%60]];
+ $("#count").innerHTML=v.map(([k,x])=>`<div><b>${String(Math.floor(x)).padStart(2,"0")}</b><span>${k} to kickoff</span></div>`).join("");}
+tick();setInterval(tick,1000);
+// tower + bars
+let rows="",bars="";
+for(const t of Object.keys(META)){const r=R[t];
+ rows+=`<tr><td>${t.toUpperCase()}</td><td>${r.naive.median_s}s</td><td>${r.fast.median_s}s</td><td class="speed">${r.speedup}×</td><td>${r.score}</td></tr>`;
+ const fw=Math.max(1.5,100*r.fast.median_s/r.naive.median_s);
+ bars+=`<div class="track"><h3>${META[t].title} <span class="speed">${r.speedup}×</span></h3>
+ <p class="how">${META[t].how}</p>
+ <div class="bar"><i style="width:100%"></i></div>
+ <div class="bar f"><i style="width:${fw}%"></i></div>
+ <small style="color:var(--mut);font-family:var(--mono)">snail ${r.naive.median_s}s · fast ${r.fast.median_s}s · sha256 ${r.fast.sha256.slice(0,12)}… match · ${r.fast.code_bytes} bytes</small></div>`;}
+if(R["ingest-awk"])bars+=`<p style="font-family:var(--mono);color:var(--mut)">AWK ingest variant: ${R["ingest-awk"].median_s}s (${R["ingest-awk"].speedup_vs_naive}× vs Perl snail), same hash.</p>`;
+$("#tower").innerHTML+=rows;$("#tracks").innerHTML=bars;
+$("#kScore").textContent=R._total.score;$("#kMph").textContent=R._total.mph;
+// language picker
+const LANGS=["Forth","Lua 5.4","PHP","Guile Scheme","Emacs Lisp","Smalltalk","Ruby","AWK","Gleam","Elixir","PostScript","Erlang","Squirrel","Common Lisp","Janet","Icon","newLISP","Raku","Nix","Algol 68","Prolog","Perl","S-Lang","Tcl","SNOBOL4","R","Jsonnet","XSLT","Hugs","REXX","Logo","Maxima","Vim script","GNU APL","Octave","Bash"];
+const UNDER=new Set(["Bash","Vim script","XSLT","Jsonnet","R","SNOBOL4","Tcl","Perl","Prolog","Algol 68"]);
+const DEF=["AWK","Perl","Lua 5.4","Tcl"];
+$("#picker").innerHTML=Object.keys(META).map((t,i)=>
+ `<div><label>${t.toUpperCase()}</label><select data-i="${i}">${
+ LANGS.map(l=>`<option ${l===DEF[i]?"selected":""}>${l}</option>`).join("")}</select></div>`).join("");
+function verdict(){const v=[...document.querySelectorAll("#picker select")].map(s=>s.value);
+ const distinct=new Set(v).size, under=v.every(l=>UNDER.has(l));
+ $("#verdict").textContent=
+  (distinct===4?"GRAND CHELEM: +10% speed. ":"Only "+distinct+" distinct languages — no +10%. ")+
+  (under?"UNDERDOG-ELIGIBLE: all four in the Underdog ten ($100).":"Not Underdog-eligible (needs all four in Bash/Vim/XSLT/Jsonnet/R/SNOBOL4/Tcl/Perl/Prolog/Algol 68).")+
+  " Grid: "+v.join(" / ");}
+document.querySelectorAll("#picker select").forEach(s=>s.onchange=verdict);verdict();
+// checklist
+const boxes=[...document.querySelectorAll("#check input")];
+function checkMsg(){const n=boxes.filter(b=>b.checked).length;
+ $("#checkMsg").textContent=n===boxes.length?"ALL GREEN — push it. Fuel +25%."
+  :n+" / "+boxes.length+" green. A failed push costs 1% and stacks — finish the list.";}
+boxes.forEach(b=>b.onchange=checkMsg);checkMsg();
+// race canvas: car laps a loop, speed tied to practice mph
+const cv=$("#race"),ctx=cv.getContext("2d");let ang=0,last=performance.now();
+const mph=R._total.mph;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ ang+=dt*(0.25+mph/90);
+ const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ // bridge
+ ctx.strokeStyle="#7a1c1c";ctx.lineWidth=16;
+ [250,790].forEach(x=>{ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(x,400);ctx.stroke();});
+ ctx.strokeStyle="#96600a";ctx.lineWidth=4;ctx.beginPath();
+ for(let i=0;i<=60;i++){const x=40+i*(W-80)/60,y=400-300*Math.pow(Math.sin(Math.PI*i/60),1.4);
+  i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+ // loop track
+ ctx.strokeStyle="#2a2e37";ctx.lineWidth=54;ctx.beginPath();
+ ctx.ellipse(W/2,H/2+40,430,190,0,0,7);ctx.stroke();
+ ctx.strokeStyle="#f59f00";ctx.lineWidth=3;ctx.setLineDash([18,22]);ctx.beginPath();
+ ctx.ellipse(W/2,H/2+40,430,190,0,0,7);ctx.stroke();ctx.setLineDash([]);
+ // snail (naive pace) + car (practice pace)
+ const dot=(a,r,col)=>{const x=W/2+430*Math.cos(a),y=H/2+40+190*Math.sin(a);
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();return[x,y];};
+ dot(ang*0.22,11,"#5a5e68");
+ const[x,y]=dot(ang,17,"#e03131");
+ ctx.fillStyle="#f2f0e9";ctx.font="bold 15px monospace";ctx.fillText("YOU",x-16,y-26);
+ ctx.fillStyle="#9aa1ad";ctx.fillText("SNAIL",W/2+430*Math.cos(ang*0.22)-24,H/2+40+190*Math.sin(ang*0.22)-20);
+ // speedometer text
+ ctx.fillStyle="#f2f0e9";ctx.font="bold 44px monospace";
+ ctx.fillText(mph+" mph",36,64);
+ ctx.fillStyle="#9aa1ad";ctx.font="16px monospace";
+ ctx.fillText("practice pace · 400 pts = 200 mph",36,92);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
