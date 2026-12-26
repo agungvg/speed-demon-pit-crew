@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Correctness gate (naive == fast, hash, two seeds)
+        run: python3 -m unittest discover -s tests -v
+      - name: Practice benchmark smoke (1 rep)
+        run: |
+          python3 harness/gen.py --scale tiny --out data
+          python3 harness/bench.py 1
